@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int        @id @default(autoincrement())
+  email         String     @unique
+  username      String     @unique
+  name          String
+  password      String
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  onboarded     Boolean    @default(false)
+
+  Profile       Profile[]
+  WeightLog     WeightLog[]
+  DailySummary  DailySummary[]
+  MealPlan      MealPlan[]
+  loggedMeals    loggedMeal[]
+  loggedWorkouts loggedWorkout[]
+}
+
+model Profile {
+  id            Int        @id @default(autoincrement())
+  userId        Int
+  age           Int
+  gender        String
+  height        Float
+  heightParam   String
+  weight        Float
+  weightParam   String
+  activityLevel Int
+  goal          Int
+  diet          String
+  allergies     String?
+  description   String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WeightLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  weight    Float
+  date      DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model DailySummary {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  date         DateTime @default(now()) @unique
+  caloriesIn   Int      @default(0)
+  caloriesOut  Int      @default(0)
+  streakCount  Int      @default(0) 
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model MealPlan {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  day String
+  meals        Meal[]
+
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Meal {
+  id           Int      @id @default(autoincrement())
+  name         String
+  summary      String
+  calories     Int
+  macros       String
+  mealPlanId   Int
+
+  mealPlan     MealPlan @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+}
+
+model loggedMeal {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  name         String
+  description  String
+  calories     Int
+  protein      Int
+  carbs        Int
+  fat          Int
+  loggedAt     DateTime @default(now())
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model loggedWorkout {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  name         String
+  image        String
+  sets         Int
+  reps         String?
+  time         String?
+  loggedAt     DateTime @default(now())
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
